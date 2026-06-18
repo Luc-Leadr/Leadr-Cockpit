@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Catch-all fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 1. Weekly Stats Rules
+    match /weekly_stats/{statId} {
+      allow read, delete: if isOwner(resource.data.userId);
+      allow create: if isSignedIn()
+        && isValidId(statId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.weekId is string
+        && request.resource.data.dmsSent is int
+        && request.resource.data.callsMade is int
+        && request.resource.data.meetingsObtained is int;
+      allow update: if isSignedIn()
+        && isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.weekId == resource.data.weekId
+        && request.resource.data.dmsSent is int
+        && request.resource.data.callsMade is int
+        && request.resource.data.meetingsObtained is int;
+    }
+
+    // 2. Saved DM Rules
+    match /saved_dms/{dmId} {
+      allow read, delete: if isOwner(resource.data.userId);
+      allow create: if isSignedIn()
+        && isValidId(dmId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.prospectName is string
+        && request.resource.data.prospectName.size() <= 200
+        && request.resource.data.entreprise is string
+        && request.resource.data.entreprise.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 5000;
+      allow update: if isSignedIn()
+        && isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 5000;
+    }
+
+    // 3. Prospect Rules
+    match /prospects/{prospectId} {
+      allow read, delete: if isOwner(resource.data.userId);
+      allow create: if isSignedIn()
+        && isValidId(prospectId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.nom is string
+        && request.resource.data.nom.size() <= 200
+        && request.resource.data.entreprise is string
+        && request.resource.data.entreprise.size() <= 200
+        && request.resource.data.statut is string;
+      allow update: if isSignedIn()
+        && isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.nom is string
+        && request.resource.data.entreprise is string
+        && request.resource.data.statut is string;
+    }
+
+    // 4. Action Steps Rules
+    match /action_steps/{stepId} {
+      allow read, delete: if isOwner(resource.data.userId);
+      allow create: if isSignedIn()
+        && isValidId(stepId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 300
+        && request.resource.data.done is bool;
+      allow update: if isSignedIn()
+        && isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.title is string
+        && request.resource.data.done is bool;
+    }
+  }
+}

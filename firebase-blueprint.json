@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "WeeklyStats": {
+      "title": "WeeklyStats",
+      "description": "Weekly tracking stats, active posts, and client mandats for Leadr",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID in format userId_weekId" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "weekId": { "type": "string", "description": "YYYY-Www string representing the week" },
+        "postsChecklist": { "type": "object", "description": "Key-value pair of string (Lundi, Mardi, Mercredi, Jeudi) to boolean status" },
+        "dmsSent": { "type": "integer", "description": "DMs sent" },
+        "callsMade": { "type": "integer", "description": "Client phone calls made" },
+        "meetingsObtained": { "type": "integer", "description": "Meetings obtained" },
+        "pipelineDmsSent": { "type": "integer", "description": "Pipeline stage 1: DMs sent count" },
+        "pipelineRepliesReceived": { "type": "integer", "description": "Pipeline stage 2: Replies received count" },
+        "pipelineMeetingsSet": { "type": "integer", "description": "Pipeline stage 3: Meetings set count" },
+        "mandats": { "type": "array", "description": "Array of active mandats with name and status" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last edit timestamp" }
+      },
+      "required": ["id", "userId", "weekId", "dmsSent", "callsMade", "meetingsObtained", "updatedAt"]
+    },
+    "SavedDM": {
+      "title": "SavedDM",
+      "description": "Generated prospect first contact LinkedIn messages stored for later",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document ID" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "prospectName": { "type": "string", "description": "First and last name of the prospect" },
+        "entreprise": { "type": "string", "description": "Target company name" },
+        "poste": { "type": "string", "description": "Prospect post/title" },
+        "secteur": { "type": "string", "description": "Business sector" },
+        "message": { "type": "string", "description": "The generated LinkedIn DM text content" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Saved time" }
+      },
+      "required": ["id", "userId", "prospectName", "entreprise", "message", "createdAt"]
+    },
+    "Prospect": {
+      "title": "Prospect",
+      "description": "Prospect entity from parsing sheets or manual injection, qualified and segmented",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique key" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "nom": { "type": "string", "description": "Prospect primary contact name" },
+        "entreprise": { "type": "string", "description": "Name of the business target" },
+        "poste": { "type": "string", "description": "Corporate role of contact" },
+        "secteur": { "type": "string", "description": "Industry domain" },
+        "taille": { "type": "string", "description": "Number of employees" },
+        "chiffreAffaires": { "type": "string", "description": "Business turnover/revenues" },
+        "localisation": { "type": "string", "description": "Geographical location" },
+        "notes": { "type": "string", "description": "Additional text remarks" },
+        "qualificationScore": { "type": "integer", "description": "Computed target quality index (0 to 100)" },
+        "exportable": { "type": "boolean", "description": "Flag representing Leadr export suitability rule" },
+        "motifExclusion": { "type": "string", "description": "Exclusion reason text if non-priority" },
+        "statut": { "type": "string", "description": "Current outreach phase: À contacter, En contact, Rendez-vous obtenu, Non prioritaire" },
+        "analyseGemini": { "type": "string", "description": "Cached Gemini response text analyzing Swiss market viability" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Ingested/created time" }
+      },
+      "required": ["id", "userId", "nom", "entreprise", "statut", "createdAt"]
+    },
+    "ActionStep": {
+      "title": "ActionStep",
+      "description": "Generated or manual items for the daily calendar roadmap",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Action step ID" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "title": { "type": "string", "description": "Action short descriptor" },
+        "description": { "type": "string", "description": "Comprehensive explanation of what to do" },
+        "priority": { "type": "string", "description": "Priority tier: Haute, Moyenne, Basse" },
+        "durationMinutes": { "type": "integer", "description": "Estimated timeframe block size" },
+        "done": { "type": "boolean", "description": "Task status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Action creation time" }
+      },
+      "required": ["id", "userId", "title", "done", "createdAt"]
+    }
+  },
+  "firestore": {
+    "weekly_stats/{statId}": {
+      "schema": "WeeklyStats",
+      "description": "Weekly stats, checklist achievements, and mandats edit list"
+    },
+    "saved_dms/{dmId}": {
+      "schema": "SavedDM",
+      "description": "Saved LinkedIn DM draft templates for outbound"
+    },
+    "prospects/{prospectId}": {
+      "schema": "Prospect",
+      "description": "Outreach targets that are qualified and parsed"
+    },
+    "action_steps/{stepId}": {
+      "schema": "ActionStep",
+      "description": "Active tasks in the founder's dynamic action roadmap"
+    }
+  }
+}

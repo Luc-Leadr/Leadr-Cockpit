@@ -1,0 +1,6 @@
+{
+  "name": "Leadr Cockpit",
+  "description": "Tableau de bord, générateur de DM LinkedIn personnalisé, qualification de prospects, et plan d'action intelligent pour Leadr",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
